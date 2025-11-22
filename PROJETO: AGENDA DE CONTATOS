@@ -1,0 +1,182 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX 100
+
+typedef struct {
+    char nome[50];
+    char email[50];
+    char telefone[20];
+} Contato;
+
+Contato agenda[MAX];
+int qtd = 0;
+
+// Validação de dados
+
+int validarEmail(char email[]) {
+    int arroba = 0, ponto = 0;
+
+    for (int i = 0; email[i] != '\0'; i++) {
+        if (email[i] == '@') arroba = 1;
+        if (email[i] == '.') ponto = 1;
+    }
+
+    return (arroba && ponto);
+}
+
+int validarTelefone(char telefone[]) {
+    for (int i = 0; telefone[i] != '\0'; i++) {
+        if (!isdigit(telefone[i]) && telefone[i] != ' ' && telefone[i] != '-')
+            return 0;
+    }
+    return 1;
+}
+
+
+
+void pausar() {
+    printf("\nPressione ENTER para voltar ao menu...");
+    getchar();
+}
+
+void exibirContato(Contato c) {
+    printf("\n--- CONTATO ---\n");
+    printf("Nome: %s\n", c.nome);
+    printf("Email: %s\n", c.email);
+    printf("Telefone: %s\n", c.telefone);
+}
+
+
+
+void adicionarContato() {
+    if (qtd >= MAX) {
+        printf("Agenda cheia!\n");
+        return;
+    }
+
+    Contato novo;
+
+    printf("Nome: ");
+    fgets(novo.nome, 50, stdin);
+    novo.nome[strcspn(novo.nome, "\n")] = 0;
+
+    printf("Email: ");
+    fgets(novo.email, 50, stdin);
+    novo.email[strcspn(novo.email, "\n")] = 0;
+
+    printf("Telefone: ");
+    fgets(novo.telefone, 20, stdin);
+    novo.telefone[strcspn(novo.telefone, "\n")] = 0;
+
+    if (strlen(novo.nome) == 0) {
+        printf("Nome duplicado ou inválido\n");
+        return;
+    }
+
+    if (!validarEmail(novo.email)) {
+        printf("Email duplicado ou inválido!\n");
+        return;
+    }
+
+    if (!validarTelefone(novo.telefone)) {
+        printf("Telefone duplicado ou inválido!\n");
+        return;
+    }
+
+    agenda[qtd] = novo;
+    qtd++;
+
+    printf("Contato adicionado com sucesso!\n");
+}
+
+void listarContatos() {
+    if (qtd == 0) {
+        printf("Nenhum contato cadastrado.\n");
+        pausar();
+        return;
+    }
+
+    printf("\n--- CONTATOS ---\n");
+
+    for (int i = 0; i < qtd; i++) {
+        printf("\nContato %d:\n", i + 1);
+        exibirContato(agenda[i]);
+    }
+
+    pausar();
+}
+
+void buscarContato() {
+    char nomeBusca[50];
+    printf("Digite o nome para buscar: ");
+    fgets(nomeBusca, 50, stdin);
+    nomeBusca[strcspn(nomeBusca, "\n")] = 0;
+
+    int encontrado = 0;
+
+    for (int i = 0; i < qtd; i++) {
+        if (strcasecmp(agenda[i].nome, nomeBusca) == 0) {
+            exibirContato(agenda[i]);
+            encontrado = 1;
+        }
+    }
+
+    if (!encontrado)
+        printf("\nContato não encontrado!\n");
+
+    pausar();
+}
+
+void removerContato() {
+    char nomeBusca[50];
+    printf("Digite o nome do contato a ser removido: ");
+    fgets(nomeBusca, 50, stdin);
+    nomeBusca[strcspn(nomeBusca, "\n")] = 0;
+
+    for (int i = 0; i < qtd; i++) {
+        if (strcasecmp(agenda[i].nome, nomeBusca) == 0) {
+            for (int j = i; j < qtd - 1; j++) {
+                agenda[j] = agenda[j + 1]; // desloca
+            }
+            qtd--;
+            printf("\nContato removido!\n");
+            pausar();
+            return;
+        }
+    }
+
+    printf("\nContato não encontrado!\n");
+    pausar();
+}
+
+
+
+int main() {
+    int opcao;
+
+    do {
+        printf("\n===== AGENDA DE CONTATOS =====\n");
+        printf("1 - Adicionar contato\n");
+        printf("2 - Listar contatos\n");
+        printf("3 - Buscar contato\n");
+        printf("4 - Remover contato\n");
+        printf("5 - Sair\n");
+        printf("Escolha: ");
+        scanf("%d", &opcao);
+        getchar();
+
+        switch (opcao) {
+            case 1: adicionarContato(); break;
+            case 2: listarContatos(); break;
+            case 3: buscarContato(); break;
+            case 4: removerContato(); break;
+            case 5: printf("\nEncerrando...\n"); break;
+            default: printf("\nOpção inválida!\n");
+        }
+
+    } while (opcao != 5);
+
+    return 0;
+}
